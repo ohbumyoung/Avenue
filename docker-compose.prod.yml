@@ -1,0 +1,74 @@
+# 공개 서버 배포용 덮어쓰기 — Oracle DB와 HTTPS(Caddy)를 더하고, 80·443 말고는 밖으로 열지 않는다.
+# 사용: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# .env에 필요한 값: ORACLE_PASSWORD, APP_DB_PASSWORD, SITE_ADDRESS(도메인), SITE_URL(https://도메인)
+name: avenue-prod
+
+services:
+  oracle:
+    image: gvenzl/oracle-free:23-slim-faststart
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Seoul
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:?}
+      APP_USER: avenue
+      APP_USER_PASSWORD: ${APP_DB_PASSWORD:?}
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+      - ./docs/spec/sql:/sql:ro
+      - ./deploy:/deploy:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - frontend
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+
+  frontend:
+    ports: !reset []
+
+  fastapi:
+    ports: !reset []
+
+  elasticsearch:
+    ports: !reset []
+
+  backend:
+    ports: !reset []
+    depends_on:
+      oracle:
+        condition: service_healthy
+    # application.properties보다 우선한다 — 공개 서버에서는 아래 값으로 고정한다
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:oracle:thin:@//oracle:1521/FREEPDB1
+      SPRING_DATASOURCE_USERNAME: avenue
+      SPRING_DATASOURCE_PASSWORD: ${APP_DB_PASSWORD:?}
+      AVENUE_CORS_ALLOWEDORIGINS: ${SITE_URL:?}
+      AVENUE_AUTH_SOCIAL_CALLBACKURL: ${SITE_URL:?}/oauth/callback
+      # 가짜 제공자(DEV)·고정 인증코드는 남의 계정에 들어갈 수 있어 끈다
+      AVENUE_AUTH_SOCIAL_MODE: REAL
+      AVENUE_AUTH_EMAIL_MODE: LOG
+      AVENUE_AUTH_PHONE_MODE: LOG
+      # 로그인 없이 열어 두던 경로를 닫는다
+      AVENUE_AUTH_TEMPORARYOPENPATHS: ""
+      # 외부인의 호출이 비용이 되지 않게 AI 기능은 끈다
+      OPENAI_API_KEY: ""
+      AVENUE_SEARCH_ENABLED: ${AVENUE_SEARCH_ENABLED:-false}
+      # 방문자 IP별로 로그인 제한을 센다. backend 포트를 열지 않고 Caddy가 X-Forwarded-For를 새로 쓰므로 꾸밀 수 없다
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+
+volumes:
+  oracle-data:
+  caddy-data:

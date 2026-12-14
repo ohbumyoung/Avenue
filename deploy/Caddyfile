@@ -1,0 +1,4 @@
+# SITE_ADDRESS가 도메인이면 HTTPS 인증서를 자동으로 받고, ":80"이면 HTTP만 연다(로컬 예행연습).
+{$SITE_ADDRESS} {
+	reverse_proxy frontend:80
+}
