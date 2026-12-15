@@ -1,6 +1,7 @@
 # 공개 서버 배포용 덮어쓰기 — Oracle DB와 HTTPS(Caddy)를 더하고, 80·443 말고는 밖으로 열지 않는다.
 # 사용: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 # .env에 필요한 값: ORACLE_PASSWORD, APP_DB_PASSWORD, SITE_ADDRESS(도메인), SITE_URL(https://도메인)
+#   데모 서버는 DEMO_PASSWORD(공개)·ADMIN_PASSWORD(비공개, 서로 다르게)도 적고 bash deploy/set-passwords.sh를 실행한다
 name: avenue-prod
 
 services:
@@ -38,6 +39,10 @@ services:
 
   frontend:
     ports: !reset []
+    # 로그인 화면의 데모 [바로 로그인] 버튼. 값이 화면 파일에 담겨 누구나 볼 수 있다
+    build:
+      args:
+        VITE_DEMO_PASSWORD: ${DEMO_PASSWORD:-}
 
   fastapi:
     ports: !reset []

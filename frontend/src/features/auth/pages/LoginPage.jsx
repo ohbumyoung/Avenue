@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { requestLogin } from '../../../common/api/authApi.js'
 import { useAuth } from '../../../common/auth/useAuth.js'
-import { TextInput, Toast } from '../../../common/components/index.js'
+import { Button, TextInput, Toast } from '../../../common/components/index.js'
 import { pickAccessToken } from '../../admin/api/adminAuthApi.js'
 import AdminPasswordSetupForm from '../../admin/components/AdminPasswordSetupForm.jsx'
 import AdminTwoFactorStep from '../components/AdminTwoFactorStep.jsx'
@@ -25,6 +25,14 @@ import useImeSafeFilter from '../useImeSafeFilter.js'
 import usePasswordReveal from '../usePasswordReveal.js'
 import { filterLoginId } from '../validation.js'
 import '../auth.css'
+
+// 공개 데모의 [바로 로그인] — 빌드할 때 VITE_DEMO_PASSWORD를 준 경우에만 보인다. 값은 화면 파일에 그대로 담기므로 공개해도 되는 데모 비밀번호만 넣는다.
+const DEMO_PASSWORD = import.meta.env.VITE_DEMO_PASSWORD
+const DEMO_ACCOUNTS = [
+  ['demo_employee', '급여소득자'],
+  ['demo_self', '자영업자'],
+  ['demo_free', '프리랜서'],
+]
 
 // 로그인 실패 원인을 화면 문구로 바꾼다. 아이디·비밀번호 중 무엇이 틀렸는지는 알려 주지 않는다.
 function toLoginErrorMessage(error) {
@@ -81,9 +89,14 @@ export default function LoginPage() {
     setFormError('')
     if (Object.keys(errors).length > 0) return
 
+    await login(loginId.trim(), password)
+  }
+
+  const login = async (id, secret) => {
+    setFormError('')
     setPending(true)
     try {
-      const result = await requestLogin(loginId.trim(), password)
+      const result = await requestLogin(id, secret)
       hideAll()
       if (result.twoFactorRequired) {
         setChallenge({ challengeToken: result.challengeToken, maskedEmail: result.maskedEmail })
@@ -202,6 +215,18 @@ export default function LoginPage() {
           </button>
         </div>
       </form>
+      {DEMO_PASSWORD && (
+        <div role="group" aria-label="데모 계정으로 바로 로그인">
+          <p className="auth-or"><span>데모 계정으로 둘러보기</span></p>
+          <div className="login-form__actions">
+            {DEMO_ACCOUNTS.map(([id, label]) => (
+              <Button key={id} disabled={pending} onClick={() => login(id, DEMO_PASSWORD)}>
+                {label}
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
       <p className="auth-or"><span>또는</span></p>
       <SocialLoginButtons />
       <AuthLinks exclude={[AUTH_PATHS.SIGNUP]} />
