@@ -11,6 +11,26 @@ https://avenue-obm.duckdns.org
 
 6명이 2026.10.12부터 12.07까지 8주 동안 만든 팀 프로젝트이고, 원본은 팀 저장소에 있습니다.
 
+## 화면
+
+기존 모델과 대안 모델의 점수 비교
+
+![신용 리포트](docs/images/report.png)
+
+점수에 영향을 준 항목(SHAP)
+
+![영향 요인](docs/images/shap.png)
+
+한눈에
+
+![한눈에](docs/images/home.png)
+
+관리자 화면(예시 데이터)
+
+| 직군·연령별 통계 | 계정·권한 관리 |
+|---|---|
+| ![통계](docs/images/admin-stats.png) | ![계정 관리](docs/images/admin-accounts.png) |
+
 ## 내가 한 일
 
 점수 계산과 저장을 맡았습니다. Spring Boot에서 FastAPI로 점수를 요청하고, 받은 결과를 저장한 뒤 리포트와 진단 내역으로 보여 주는 API를 만들었고 E2E로 점검했습니다.
