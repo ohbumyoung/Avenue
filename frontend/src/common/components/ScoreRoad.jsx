@@ -15,7 +15,7 @@ const STAGES = ['새싹', '무럭무럭', '활짝']
 
 // ── 캐릭터 ──────────────────────────────────────────────────────────────────
 // src/assets/mascot-{caution,standard,good}.{png,webp}(투명 배경 정사각형, 발이 아래쪽)가 있으면 그 그림을 점수 구간별 표정으로 쓴다.
-// 그림 파일은 깃에 올리지 않는 로컬 전용이다. shortcut: 파일이 없으면 코드로 그린 둥근 캐릭터를 보여 준다. 정식 그림을 커밋하면 이 분기를 지운다.
+// shortcut: 파일이 없으면 코드로 그린 둥근 캐릭터를 보여 준다. 정식 그림을 커밋하면 이 분기를 지운다.
 const FACE_FILES = import.meta.glob('../../assets/mascot-{caution,standard,good}.{png,webp}', { eager: true, import: 'default' })
 const FACES = ZONES.map((zone) => Object.entries(FACE_FILES).find(([path]) => path.includes(`mascot-${zone.key}.`))?.[1])
 
