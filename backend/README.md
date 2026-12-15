@@ -3,7 +3,7 @@
 ## 실행 준비
 
 1. `src/main/resources/application.properties.example`를 같은 폴더에 `application.properties`로 복사하고 DB 접속 정보를 채운다. `application.properties`는 커밋하지 않는다.
-2. 비밀값은 환경변수로 넣는다. 값은 디스코드 비공개 채널의 팀 개발 env 파일에 있다. 더미 시드와 같은 키여야 암호문 복호화와 HMAC 검색이 맞는다.
+2. 비밀값은 환경변수로 넣는다. 값은 저장소에 넣지 않는다. 더미 시드와 같은 키여야 암호문 복호화와 HMAC 검색이 맞는다.
 
 | 환경변수 | 설정 이름 | 형식 |
 |---|---|---|
