@@ -16,6 +16,8 @@ python -I -X utf8 docs/spec/e2e/e2e_check.py --login demo_self --env-file "$env:
 파이썬 기본 라이브러리만 쓴다(설치할 것 없음). 항목마다 `PASS/FAIL/SKIP`과 근거 한 줄을 출력하고, FAIL이 있으면 종료 코드 1이다.
 E2E-09B는 다른 시연 계정(기본: `--login`이 아닌 첫 계정)으로도 로그인한다. 바꾸려면 `--other-login demo_free`.
 
+**중복 저장 차단(동시 20건):** [concurrency_check.py](concurrency_check.py)가 같은 requestId로 점수 산출을 동시에 보내 응답이 모두 200이고 저장된 평가가 1건인지 확인한다. 사용법은 파일 맨 위 설명을 따른다(평가 1행이 저장되므로 공용 서버는 필요할 때만).
+
 | ID | 흐름 | 기대 결과 | API |
 |---|---|---|---|
 | E2E-00 | FastAPI 준비 | `modelLoaded: true` | ML-01 |
