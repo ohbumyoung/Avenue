@@ -42,7 +42,7 @@ https://avenue-obm.duckdns.org
 - UNIQUE 제약 `UK_ASM_REQUEST_ID`: [avenue_ddl.sql](docs/spec/sql/avenue_ddl.sql)
 - API 명세: [점수 산출·리포트](docs/spec/api/api_spec_b.md)
 
-FastAPI 점수 서버도 만들었습니다. 팀원이 정한 피처 39개를 계산하고 이상치를 처리한 뒤 SHAP 영향 요인과 함께 돌려줍니다. 모델 학습은 팀원이 했습니다.
+FastAPI 점수 서버도 만들었습니다. 팀원이 정한 피처 38개를 계산하고 이상치를 처리한 뒤 SHAP 영향 요인과 함께 돌려줍니다. 모델 학습은 팀원이 했습니다.
 모델이 나오기 전에는 응답 모양이 같은 Mock API 4개를 먼저 열어서 다른 팀원들이 화면 작업을 미루지 않게 했습니다. 모델이 완성된 뒤 실제 LightGBM 모델로 바꿨고, 어떤 모델을 쓸지는 DB 설정으로 고르며 모델 파일은 해시로 대조합니다.
 
 그 밖에 한 일은 아래와 같습니다.
